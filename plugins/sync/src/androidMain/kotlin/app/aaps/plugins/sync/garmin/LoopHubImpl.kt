@@ -156,7 +156,8 @@ class LoopHubImpl(
         // Without a profile there is no concentration to convert with.
         val concentration = currentProfile?.iCfg?.concentration ?: return null
         val pump = activePlugin.activePump
-        val reservoir = pump.reservoirLevel.value.iU(concentration)
+        // Null while the pump has not reported a reservoir yet, which AAPS shows as unknown too.
+        val reservoir = pump.reservoirLevel.value?.iU(concentration) ?: return null
         val description = pump.pumpDescription
         return when {
             // 0 is what pumps report before the first reading; AAPS shows it as unknown too.
