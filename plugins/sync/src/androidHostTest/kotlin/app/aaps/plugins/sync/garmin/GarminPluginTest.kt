@@ -45,6 +45,7 @@ import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
 import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.ServerSocket
 import java.net.SocketAddress
 import java.net.URI
 import java.time.Clock
@@ -109,6 +110,9 @@ class GarminPluginTest : TestBaseWithProfile() {
     private val getGlucoseValuesFrom = clock.instant()
         .minus(2, ChronoUnit.HOURS)
         .minus(9, ChronoUnit.MINUTES)
+
+    /** A free localhost port, so a fixed test port cannot clash with something already listening (e.g. another app on 28894). */
+    private fun freePort(): Int = ServerSocket(0).use { it.localPort }
 
     private fun createUri(params: Map<String, Any>): URI {
         return URI("http://foo?" + params.entries.joinToString(separator = "&") { (k, v) ->
@@ -192,16 +196,18 @@ class GarminPluginTest : TestBaseWithProfile() {
     fun setupHttpServer_enabled(): Unit = runBlocking {
         whenever(preferences.get(GarminStringKey.RequestKey)).thenReturn("")
         whenever(preferences.get(GarminBooleanKey.LocalHttpServer)).thenReturn(true)
-        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(28892)
+        val port1 = freePort()
+        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(port1)
         gp.setupHttpServer(Duration.ofSeconds(10))
-        val reqUri = URI("http://127.0.0.1:28892/get")
+        val reqUri = URI("http://127.0.0.1:$port1/get")
         val resp = reqUri.toURL().openConnection() as HttpURLConnection
         assertEquals(200, resp.responseCode)
 
         // Change port
-        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(28893)
+        val port2 = freePort()
+        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(port2)
         gp.setupHttpServer(Duration.ofSeconds(10))
-        val reqUri2 = URI("http://127.0.0.1:28893/get")
+        val reqUri2 = URI("http://127.0.0.1:$port2/get")
         val resp2 = reqUri2.toURL().openConnection() as HttpURLConnection
         assertEquals(200, resp2.responseCode)
 
@@ -223,8 +229,10 @@ class GarminPluginTest : TestBaseWithProfile() {
 
     @Test
     fun setupHttpServer_disabled() {
+        val port = freePort()
+        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(port)
         gp.setupHttpServer(Duration.ofSeconds(10))
-        val reqUri = URI("http://127.0.0.1:28890/get")
+        val reqUri = URI("http://127.0.0.1:$port/get")
         assertThrows(ConnectException::class.java) {
             (reqUri.toURL().openConnection() as HttpURLConnection).responseCode
         }
@@ -327,7 +335,8 @@ class GarminPluginTest : TestBaseWithProfile() {
         // Only the AAPS key is set and sent: every command must still be refused.
         whenever(preferences.get(GarminStringKey.RequestKey)).thenReturn("aapskey123")
         whenever(preferences.get(GarminBooleanKey.LocalHttpServer)).thenReturn(true)
-        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(28894)
+        val port = freePort()
+        whenever(preferences.get(GarminIntKey.LocalHttpPort)).thenReturn(port)
         gp.setupHttpServer(Duration.ofSeconds(10))
         val commands = listOf(
             "/carbs?carbs=10", "/connect?disconnectMinutes=30", "/tt/prepare?preset=activity", "/tt/commit?id=1",
@@ -336,7 +345,7 @@ class GarminPluginTest : TestBaseWithProfile() {
         )
         for (path in commands) {
             val sep = if (path.contains('?')) '&' else '?'
-            val resp = URI("http://127.0.0.1:28894$path${sep}key=aapskey123").toURL().openConnection() as HttpURLConnection
+            val resp = URI("http://127.0.0.1:$port$path${sep}key=aapskey123").toURL().openConnection() as HttpURLConnection
             assertEquals(HttpURLConnection.HTTP_FORBIDDEN, resp.responseCode, path)
         }
         gp.onStop()
