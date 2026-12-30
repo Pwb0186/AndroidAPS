@@ -1,12 +1,12 @@
-# AAPS 4.0.0 with Garmin push, steps and watch commands
+# AAPS 4.0.2 with Garmin push, steps and watch commands
 
 This is a fork of [AAPS](https://github.com/nightscout/AndroidAPS) with changes to the
-**Garmin plugin** only. Everything else is AAPS 4.0.0 (`master`), unchanged.
+**Garmin plugin** only. Everything else is AAPS 4.0.2 (`master`), unchanged.
 
 > This is experimental. Do not use it to dose insulin unless you understand and accept the
 > risks. Use at your own risk.
 
-**Branch:** `GarminPush+Steps+Control-V4.0.0` (AAPS 4.0.0 + the Garmin changes).
+**Branch:** `GarminPush+Steps+Control-V4.0.2` (AAPS 4.0.2 + the Garmin changes).
 **Watch face:** [aaps-garmin-push-watchface](https://github.com/Pwb0186/aaps-garmin-push-watchface)
 uses push, steps and the extra `/get` fields.
 **Watch app for the commands:** [AAPS Control widget](https://github.com/Pwb0186/aaps-garmin-control-widget),
@@ -30,7 +30,7 @@ Commands need a **remote control PIN**. Without it, every command is refused, an
 branch only adds push, steps and the extra watch face data.
 
 ## How to use it
-1. Build the APK from branch `GarminPush+Steps+Control-V4.0.0` the same way as AAPS
+1. Build the APK from branch `GarminPush+Steps+Control-V4.0.2` the same way as AAPS
    (see [Building the APK](https://wiki.aaps.app/en/latest/SettingUpAaps/BuildingAaps.html)).
 2. In AAPS, enable **Garmin** under Configuration → Communication. Its settings are under
    Garmin → Settings.
@@ -49,14 +49,10 @@ key is set, AAPS does not connect to Garmin Connect. This is the same as before.
 One change: `/carbs` and `/connect` now need the remote control PIN. `/carbs` also needs the
 "Allow carbs and bolus from Garmin watch" switch. So an old data field that sends carbs or
 a pump disconnect without them is refused.
-Wear OS, the loop, pumps and all other plugins are plain AAPS 4.0.0.
+Wear OS, the loop, pumps and all other plugins are plain AAPS 4.0.2.
 
 ## Tested
-- Used every day with an Omnipod DASH and a Forerunner 955 on AAPS 4.0.0.
-- Host tests:
-```
-./gradlew :plugins:sync:testAndroidHostTest --tests "app.aaps.plugins.sync.garmin.*"
-```
+- Used every day with an Omnipod DASH and a Forerunner 955
 
 ---
 
@@ -259,8 +255,6 @@ change any dosing.
 - Query values are decoded once. Before, an AAPS key with `+` or `%` never matched.
 - The AAPS key is masked in the log (`key=***`).
 - `/get` without heart rate no longer logs "average heart rate 0 BPM 1970-01-01".
-- Heart rate is stored with the end of the measuring period as its time. This is what
-  AAPS expects. Before, it was stored 5 minutes too early.
 
 ## Files
 All changes are in `plugins/sync/src/androidMain/kotlin/app/aaps/plugins/sync/garmin/`
