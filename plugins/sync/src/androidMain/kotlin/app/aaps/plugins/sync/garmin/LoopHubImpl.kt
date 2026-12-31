@@ -11,6 +11,7 @@ import app.aaps.core.data.ue.Action
 import app.aaps.core.data.ue.Sources
 import app.aaps.core.data.ue.ValueWithUnit
 import app.aaps.core.interfaces.aps.Loop
+import app.aaps.core.interfaces.aps.SmbSwitch
 import app.aaps.core.interfaces.bolus.MasterActionExecutor
 import app.aaps.core.interfaces.configuration.Config
 import app.aaps.core.interfaces.constraints.ConstraintsChecker
@@ -22,6 +23,7 @@ import app.aaps.core.interfaces.logging.AAPSLogger
 import app.aaps.core.interfaces.logging.LTag
 import app.aaps.core.interfaces.overview.InsulinNow
 import app.aaps.core.interfaces.overview.InsulinNowProvider
+import app.aaps.core.interfaces.overview.SmbState
 import app.aaps.core.interfaces.overview.graph.OverviewDataCache
 import app.aaps.core.interfaces.plugin.ActivePlugin
 import app.aaps.core.interfaces.profile.Profile
@@ -67,6 +69,7 @@ class LoopHubImpl(
     private val masterActionExecutor: MasterActionExecutor,
     private val insulinNowProvider: InsulinNowProvider,
     private val overviewDataCache: OverviewDataCache,
+    private val smbSwitch: SmbSwitch,
     @ApplicationScope private val appScope: CoroutineScope
 ) : LoopHub {
 
@@ -124,6 +127,9 @@ class LoopHubImpl(
 
     override val insulinNow: InsulinNow
         get() = runBlocking { insulinNowProvider.insulinNow(overviewDataCache.tbrFlow.value, clock.millis()) }
+
+    override val smbState: SmbState
+        get() = runBlocking { insulinNowProvider.smbState(smbSwitch.inForce().isOn) }
 
     override val lowGlucoseMark
         get() = profileUtil.convertToMgdl(

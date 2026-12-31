@@ -556,6 +556,7 @@ class GarminPlugin(
             jo.addProperty("insulinRate", it.rateText)
             jo.addProperty("insulinSmb", it.smbText)
         }
+        loopHub.smbState?.let { jo.addProperty("smbState", it.name) }
         loopHub.temporaryTarget?.let {
             jo.addProperty("temporaryTargetActive", true)
             jo.addProperty("temporaryTargetLow", it.lowTarget.roundToInt())
