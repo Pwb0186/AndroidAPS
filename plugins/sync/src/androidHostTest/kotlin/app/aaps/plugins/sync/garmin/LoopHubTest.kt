@@ -95,7 +95,7 @@ class LoopHubTest : TestBase() {
         loopHub = LoopHubImpl(
             aapsLogger, activePlugin, config, commandQueue, constraints, iobCobCalculator, loop,
             profileFunction, profileUtil, persistenceLayer, preferences, processedTbrEbData,
-            masterActionExecutor, testScope
+            masterActionExecutor, mock(), mock(), testScope
         )
         loopHub.clock = clock
     }

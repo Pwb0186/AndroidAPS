@@ -550,6 +550,12 @@ class GarminPlugin(
         loopHub.temporaryBasal.also {
             if (!it.isNaN()) jo.addProperty("temporaryBasalRate", it)
         }
+        // The overview's loop icon, from the same source as the phone and Wear
+        loopHub.insulinNow?.let {
+            jo.addProperty("insulinDirection", it.direction.name)
+            jo.addProperty("insulinRate", it.rateText)
+            jo.addProperty("insulinSmb", it.smbText)
+        }
         loopHub.temporaryTarget?.let {
             jo.addProperty("temporaryTargetActive", true)
             jo.addProperty("temporaryTargetLow", it.lowTarget.roundToInt())

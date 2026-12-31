@@ -4,6 +4,7 @@ import app.aaps.core.data.model.GV
 import app.aaps.core.data.model.GlucoseUnit
 import app.aaps.core.data.model.RM
 import app.aaps.core.data.model.TT
+import app.aaps.core.interfaces.overview.InsulinNow
 import app.aaps.core.interfaces.profile.Profile
 import java.time.Instant
 
@@ -41,6 +42,9 @@ interface LoopHub {
 
     /** Returns the factor by which the basal rate is currently raised (> 1) or lowered (< 1). */
     val temporaryBasal: Double
+
+    /** What the loop does with insulin now, as the overview shows it: direction, basal % and SMB. */
+    val insulinNow: InsulinNow?
 
     /** Returns the lower bound of the target glucose range. */
     val lowGlucoseMark: Double

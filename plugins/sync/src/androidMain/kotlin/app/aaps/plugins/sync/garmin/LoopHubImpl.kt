@@ -20,6 +20,9 @@ import app.aaps.core.interfaces.di.ApplicationScope
 import app.aaps.core.interfaces.iob.IobCobCalculator
 import app.aaps.core.interfaces.logging.AAPSLogger
 import app.aaps.core.interfaces.logging.LTag
+import app.aaps.core.interfaces.overview.InsulinNow
+import app.aaps.core.interfaces.overview.InsulinNowProvider
+import app.aaps.core.interfaces.overview.graph.OverviewDataCache
 import app.aaps.core.interfaces.plugin.ActivePlugin
 import app.aaps.core.interfaces.profile.Profile
 import app.aaps.core.interfaces.profile.ProfileFunction
@@ -62,6 +65,8 @@ class LoopHubImpl(
     private val preferences: Preferences,
     private val processedTbrEbData: ProcessedTbrEbData,
     private val masterActionExecutor: MasterActionExecutor,
+    private val insulinNowProvider: InsulinNowProvider,
+    private val overviewDataCache: OverviewDataCache,
     @ApplicationScope private val appScope: CoroutineScope
 ) : LoopHub {
 
@@ -116,6 +121,9 @@ class LoopHubImpl(
                 tb?.convertedToPercent(clock.millis(), it)?.div(100.0)
             } ?: Double.NaN
         }
+
+    override val insulinNow: InsulinNow
+        get() = runBlocking { insulinNowProvider.insulinNow(overviewDataCache.tbrFlow.value, clock.millis()) }
 
     override val lowGlucoseMark
         get() = profileUtil.convertToMgdl(
